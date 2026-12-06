@@ -18,3 +18,4 @@
 Use HTTPS, set the environment variable `DIGONTO_SECURE_COOKIES=1`, run with a production server
 (e.g. `pip install gunicorn` then `gunicorn app:app`), and back up the `instance/` folder regularly.
 # Digonto
+# Digonto
