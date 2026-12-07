@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}{{ doc['title'] }}{% endblock %}
+{% block content %}
+<article class="article">
+  <h1>{{ doc['title'] }}</h1>
+  <div class="meta">
+    <span class="badge b-lang">{{ t('lang_' ~ doc['language']) }}</span>
+    <span class="badge {{ 'b-public' if doc['visibility']=='public' else 'b-private' }}">{{ t(doc['visibility']) }}</span>
+    <span>{{ t('created') }}: {{ doc['created_at'][:10] }}</span>
+  </div>
+  {% if doc['file_path'] %}
+  <div class="card" style="margin-top:18px;background:var(--soft)">
+    📎 <b>{{ doc['file_name'] }}</b>
+    <span class="row" style="margin-top:10px">
+      {% if doc['file_ext'] in ['pdf','png','jpg','jpeg','gif','webp'] %}
+      <a class="btn small" target="_blank" href="{{ url_for('file_view', doc_id=doc['id']) }}">{{ t('open_file') }}</a>{% endif %}
+      <a class="btn small green" href="{{ url_for('file_view', doc_id=doc['id'], dl=1) }}">⬇ {{ t('download') }}</a>
+    </span>
+  </div>
+  {% if doc['file_ext'] == 'pdf' %}
+  <iframe src="{{ url_for('file_view', doc_id=doc['id']) }}" style="width:100%;height:80vh;border:1px solid var(--border);border-radius:12px;margin-top:14px" title="{{ doc['title'] }}"></iframe>
+  {% elif doc['file_ext'] in ['png','jpg','jpeg','gif','webp'] %}
+  <img src="{{ url_for('file_view', doc_id=doc['id']) }}" alt="{{ doc['title'] }}" style="max-width:100%;border-radius:12px;margin-top:14px">
+  {% elif not doc['body'] %}<p class="hint">{{ t('no_preview') }}</p>{% endif %}
+  {% endif %}
+  {% if doc['body'] %}<div class="text">{{ doc['body']|paragraphs }}</div>{% endif %}
+</article>
+<p><a class="btn ghost" href="{{ url_for('library') }}">← {{ t('back') }}</a></p>
+{% endblock %}

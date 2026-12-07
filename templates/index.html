@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+  <h1>{{ t('hero_title') }}</h1>
+  <p>{{ t('hero_text') }}</p>
+  {% if not user %}<a class="btn" href="{{ url_for('register') }}">{{ t('nav_register') }}</a>
+  <a class="btn ghost" href="{{ url_for('login') }}">{{ t('nav_login') }}</a>
+  {% else %}<a class="btn" href="{{ url_for('library') }}">{{ t('nav_library') }}</a>{% endif %}
+</section>
+<h2>{{ t('latest') }}</h2>
+{% if docs %}<div class="grid">{% for d in docs %}{% include '_doc_card.html' %}{% endfor %}</div>
+{% else %}<p class="hint">{{ t('no_writings') }}</p>{% endif %}
+{% endblock %}

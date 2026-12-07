@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_readers') }}{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between"><h2>{{ t('nav_readers') }}</h2>
+  <a class="btn green" href="{{ url_for('admin_readers_csv') }}">⬇ {{ t('export_csv') }}</a></div>
+<p class="hint">🔐 {{ t('owner_only_note') }}</p>
+{% if readers %}
+<div class="table-wrap"><table>
+  <tr><th>{{ t('name') }}</th><th>{{ t('email') }}</th><th>{{ t('joined') }}</th><th>{{ t('last_login') }}</th>
+      <th>{{ t('reads') }}</th><th>{{ t('status') }}</th><th></th></tr>
+  {% for r in readers %}
+  <tr>
+    <td>{{ r['name'] }}</td><td>{{ r['email'] }}</td><td>{{ r['created_at'][:10] }}</td>
+    <td>{{ (r['last_login'] or '')[:16] }}</td><td>{{ r['read_count'] }}</td>
+    <td><span class="badge {{ 'b-active' if r['is_active'] else 'b-blocked' }}">{{ t('active') if r['is_active'] else t('blocked_s') }}</span></td>
+    <td><form method="post" action="{{ url_for('admin_reader_toggle', uid=r['id']) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn small {{ 'red' if r['is_active'] else 'green' }}" type="submit">{{ t('block') if r['is_active'] else t('unblock') }}</button></form></td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="hint">{{ t('no_readers') }}</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_library') }}{% endblock %}
+{% block content %}
+<h2>{{ t('all_writings') }}</h2>
+{% if docs %}<div class="grid">{% for d in docs %}{% include '_doc_card.html' %}{% endfor %}</div>
+{% else %}<p class="hint">{{ t('no_writings') }}</p>{% endif %}
+{% endblock %}

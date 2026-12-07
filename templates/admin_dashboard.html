@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_dashboard') }}{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between"><h2>{{ t('nav_dashboard') }}</h2>
+  <a class="btn" href="{{ url_for('admin_edit') }}">✍️ {{ t('nav_new') }}</a></div>
+<div class="stats">
+  <div class="stat"><b>{{ stats.total }}</b><span>{{ t('total_writings') }}</span></div>
+  <div class="stat"><b style="color:var(--green-dark)">{{ stats.public }}</b><span>{{ t('public_writings') }}</span></div>
+  <div class="stat"><b style="color:var(--red-dark)">{{ stats.private }}</b><span>{{ t('private_writings') }}</span></div>
+  <div class="stat"><b>{{ stats.readers }}</b><span>{{ t('total_readers') }}</span></div>
+  <div class="stat"><b>{{ stats.reads }}</b><span>{{ t('total_reads') }}</span></div>
+</div>
+{% if docs %}
+<div class="table-wrap"><table>
+  <tr><th>{{ t('title') }}</th><th>{{ t('language') }}</th><th>{{ t('visibility') }}</th><th>{{ t('updated') }}</th><th>{{ t('actions') }}</th></tr>
+  {% for d in docs %}
+  <tr>
+    <td><a href="{{ url_for('read', doc_id=d['id']) }}">{{ d['title'] }}</a>{% if d['file_ext'] %} <span class="badge b-lang">📎 {{ d['file_ext']|upper }}</span>{% endif %}</td>
+    <td><span class="badge b-lang">{{ t('lang_' ~ d['language']) }}</span></td>
+    <td><span class="badge {{ 'b-public' if d['visibility']=='public' else 'b-private' }}">{{ t(d['visibility']) }}</span></td>
+    <td>{{ d['updated_at'][:16] }}</td>
+    <td>
+      <a class="btn small ghost" href="{{ url_for('admin_edit', doc_id=d['id']) }}">{{ t('edit') }}</a>
+      <form method="post" action="{{ url_for('admin_toggle', doc_id=d['id']) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn small {{ 'red' if d['visibility']=='public' else 'green' }}" type="submit">
+          {{ t('make_private') if d['visibility']=='public' else t('make_public') }}</button></form>
+      <form method="post" action="{{ url_for('admin_delete', doc_id=d['id']) }}" onsubmit="return confirm('{{ t('confirm_delete') }}')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn small ghost" type="submit">{{ t('delete') }}</button></form>
+    </td>
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}<p class="hint">{{ t('no_docs') }}</p>{% endif %}
+{% endblock %}

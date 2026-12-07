@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t('site_name') }}{% endblock %} · {{ t('tagline') }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>:root{ {{ theme_css }} }</style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="{{ url_for('index') }}">🧭 {{ t('site_name') }}<small>{{ t('tagline') }}</small></a>
+    <a href="{{ url_for('index') }}">{{ t('nav_home') }}</a>
+    <a href="{{ url_for('library') }}">{{ t('nav_library') }}</a>
+    {% if user %}
+      {% if user['role'] == 'owner' %}<a href="{{ url_for('admin') }}">{{ t('nav_dashboard') }}</a>{% endif %}
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="linklike" type="submit">{{ t('nav_logout') }} ({{ user['name'] }})</button>
+      </form>
+    {% else %}
+      <a href="{{ url_for('login') }}">{{ t('nav_login') }}</a>
+      <a href="{{ url_for('register') }}">{{ t('nav_register') }}</a>
+    {% endif %}
+    <a class="langsw" href="{{ url_for('set_lang', code='bn' if lang == 'en' else 'en', next=request.path) }}">
+      {{ 'বাংলা' if lang == 'en' else 'English' }}</a>
+  </div>
+</header>
+{% if user and user['role'] == 'owner' %}
+<div class="ownerbar"><div class="wrap">
+  <a href="{{ url_for('admin') }}">📚 {{ t('nav_dashboard') }}</a>
+  <a href="{{ url_for('admin_edit') }}">✍️ {{ t('nav_new') }}</a>
+  <a href="{{ url_for('admin_readers') }}">👥 {{ t('nav_readers') }}</a>
+  <a href="{{ url_for('admin_activity') }}">📖 {{ t('nav_activity') }}</a>
+  <a href="{{ url_for('admin_settings') }}">⚙️ {{ t('nav_settings') }}</a>
+</div></div>
+{% endif %}
+<main><div class="wrap">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</div></main>
+<footer>{{ t('footer') }} · © {{ t('site_name') }}</footer>
+</body>
+</html>

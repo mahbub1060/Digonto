@@ -1,0 +1,12 @@
+<div class="card doc-card">
+  <h3>{{ d['title'] }}</h3>
+  <div class="meta">
+    <span class="badge b-lang">{{ t('lang_' ~ d['language']) }}</span>
+    {% if d['file_ext'] %}<span class="badge b-lang">📎 {{ d['file_ext']|upper }}</span>{% endif %}
+    <span>{{ d['created_at'][:10] }}</span>
+  </div>
+  <p style="margin:12px 0 0">
+    {% if user %}<a class="btn small" href="{{ url_for('read', doc_id=d['id']) }}">{{ t('read') }}</a>
+    {% else %}<a class="btn small ghost" href="{{ url_for('login', next=url_for('read', doc_id=d['id'])) }}">🔒 {{ t('login_to_read') }}</a>{% endif %}
+  </p>
+</div>

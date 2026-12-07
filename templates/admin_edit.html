@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('edit_writing') if doc else t('new_writing') }}{% endblock %}
+{% block content %}
+<h2>{{ t('edit_writing') if doc and doc['id'] else t('new_writing') }}</h2>
+<form method="post" enctype="multipart/form-data" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>{{ t('title') }}</label>
+  <input type="text" name="title" value="{{ doc['title'] if doc else '' }}" required>
+  <div class="row">
+    <div style="flex:1;min-width:180px"><label>{{ t('language') }}</label>
+      <select name="language">
+        <option value="en" {{ 'selected' if doc and doc['language']=='en' }}>{{ t('lang_en') }}</option>
+        <option value="bn" {{ 'selected' if doc and doc['language']=='bn' }}>{{ t('lang_bn') }}</option>
+      </select></div>
+    <div style="flex:1;min-width:180px"><label>{{ t('visibility') }}</label>
+      <select name="visibility">
+        <option value="private" {{ 'selected' if not doc or doc['visibility']=='private' }}>🔒 {{ t('private') }}</option>
+        <option value="public" {{ 'selected' if doc and doc['visibility']=='public' }}>🌍 {{ t('public') }}</option>
+      </select></div>
+  </div>
+  <label>{{ t('upload_label') }}</label>
+  {% if doc and doc['file_path'] %}
+  <div class="card" style="margin:6px 0;padding:10px 14px">
+    📎 {{ t('current_file') }}: <b>{{ doc['file_name'] }}</b>
+    <label class="check" style="margin-top:6px"><input type="checkbox" name="remove_file" value="1"> {{ t('remove_file') }}</label>
+  </div>
+  {% endif %}
+  <input type="file" name="file">
+  <div class="hint">{{ t('upload_hint2') }}</div>
+  <label>{{ t('body') }}</label>
+  <textarea name="body">{{ doc['body'] if doc else '' }}</textarea>
+  <p class="row"><button class="btn" type="submit">{{ t('save') }}</button>
+    <a class="btn ghost" href="{{ url_for('admin') }}">{{ t('cancel') }}</a></p>
+</form>
+{% endblock %}

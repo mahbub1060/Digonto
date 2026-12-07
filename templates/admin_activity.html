@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_activity') }}{% endblock %}
+{% block content %}
+<h2>{{ t('per_writing') }}</h2>
+{% if summary %}
+<div class="table-wrap"><table>
+  <tr><th>{{ t('writing') }}</th><th>{{ t('total_reads') }}</th><th>{{ t('unique_readers') }}</th></tr>
+  {% for s in summary %}<tr><td>{{ s['title'] }}</td><td>{{ s['total'] }}</td><td>{{ s['uniq'] }}</td></tr>{% endfor %}
+</table></div>{% else %}<p class="hint">{{ t('no_writings') }}</p>{% endif %}
+<h2>{{ t('recent_reads') }}</h2>
+{% if recent %}
+<div class="table-wrap"><table>
+  <tr><th>{{ t('when') }}</th><th>{{ t('reader') }}</th><th>{{ t('email') }}</th><th>{{ t('writing') }}</th></tr>
+  {% for r in recent %}<tr><td>{{ r['read_at'][:16] }}</td><td>{{ r['name'] }}</td><td>{{ r['email'] }}</td><td>{{ r['title'] }}</td></tr>{% endfor %}
+</table></div>{% else %}<p class="hint">{{ t('no_reads') }}</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_settings') }}{% endblock %}
+{% block content %}
+<h2>{{ t('appearance') }}</h2>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="appearance">
+  <label>{{ t('color_theme') }}</label>
+  <div class="swatches">
+    {% for name in ['blue','green','red'] %}
+    <label class="swatch"><input type="radio" name="theme" value="{{ name }}" {{ 'checked' if cur.theme==name }}>
+      <i style="background:{{ themes[name]['soft']['primary'] }}"></i>{{ t(name) }}</label>
+    {% endfor %}
+  </div>
+  <label>{{ t('shade') }}</label>
+  <div class="swatches">
+    {% for sh in ['light','soft','mild'] %}
+    <label class="swatch"><input type="radio" name="shade" value="{{ sh }}" {{ 'checked' if cur.shade==sh }}>
+      <i style="background:{{ themes[cur.theme][sh]['bg'] }};border:1px solid {{ themes[cur.theme][sh]['border'] }}"></i>{{ t('shade_' ~ sh) }}</label>
+    {% endfor %}
+  </div>
+  <button class="btn" type="submit">{{ t('save') }}</button>
+</form>
+
+<h2>{{ t('security') }}</h2>
+<div class="card">
+  <b>{{ t('security_status') }}:</b>
+  <span class="badge {{ 'b-ok' if all_ok else 'b-warn' }}">{{ t('status_good') if all_ok else t('status_attention') }}</span>
+  <ul class="sec-list" style="margin-top:10px">
+    {% for key, ok in checks %}<li><span class="badge {{ 'b-ok' if ok else 'b-warn' }}">{{ '✓' if ok else '!' }}</span> {{ t(key) }}</li>{% endfor %}
+  </ul>
+</div>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="security">
+  <label class="check"><input type="checkbox" name="registration_open" {{ 'checked' if cur.registration_open }}> {{ t('registration_open') }}</label>
+  <div class="row">
+    <div style="flex:1;min-width:170px"><label>{{ t('min_password') }}</label><input type="number" name="min_password" value="{{ cur.min_password }}" min="6" max="64"></div>
+    <div style="flex:1;min-width:170px"><label>{{ t('max_attempts') }}</label><input type="number" name="max_attempts" value="{{ cur.max_attempts }}" min="3" max="20"></div>
+    <div style="flex:1;min-width:170px"><label>{{ t('lockout_minutes') }}</label><input type="number" name="lockout_minutes" value="{{ cur.lockout_minutes }}" min="1" max="1440"></div>
+    <div style="flex:1;min-width:170px"><label>{{ t('session_hours') }}</label><input type="number" name="session_hours" value="{{ cur.session_hours }}" min="1" max="720"></div>
+  </div>
+  <p><button class="btn" type="submit">{{ t('save') }}</button></p>
+</form>
+<form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="password">
+  <b>{{ t('change_password') }}</b>
+  <label>{{ t('current_password') }}</label><input type="password" name="current" required>
+  <label>{{ t('new_password') }}</label><input type="password" name="new" required>
+  <p><button class="btn" type="submit">{{ t('save') }}</button></p>
+</form>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}{{ t('nav_register') }}{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h2 style="margin-top:0">{{ t('register_title') }}</h2>
+  {% if registration_open %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>{{ t('name') }}</label><input type="text" name="name" required autofocus>
+    <label>{{ t('email') }}</label><input type="email" name="email" required>
+    <label>{{ t('password') }}</label><input type="password" name="password" required>
+    <label>{{ t('confirm_password') }}</label><input type="password" name="confirm" required>
+    <p><button class="btn green" type="submit">{{ t('nav_register') }}</button></p>
+  </form>
+  {% else %}<div class="flash red">{{ t('reg_closed') }}</div>{% endif %}
+  <p class="hint">{{ t('have_account') }} <a href="{{ url_for('login', next=request.args.get('next')) }}">{{ t('nav_login') }}</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card narrow" style="text-align:center">
+  <h2>{{ msg or t('not_found') }}</h2>
+  <a class="btn" href="{{ url_for('index') }}">{{ t('nav_home') }}</a>
+</div>
+{% endblock %}
